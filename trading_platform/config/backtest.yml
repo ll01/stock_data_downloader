@@ -1,0 +1,62 @@
+# Backtest configuration
+# ----------------------
+# Runs a historical backtest from 2020-01-01 to 2023-12-31.
+# Uses the S&P 500 point-in-time universe to avoid survivorship bias.
+# Uses the local Parquet store (no database required).
+
+mode: backtest
+
+# Strategy to run.
+# Must be a dotted import path to a class that implements Strategy.
+strategy: trading_platform.strategy.examples.MomentumStrategy
+strategy_params:
+  lookback: 20
+  position_size: 0.05
+
+# Data store: local Parquet files
+store:
+  backend: parquet
+  parquet:
+    root_dir: ./data/parquet
+
+# Universe: S&P 500 point-in-time membership
+# Requires a CSV file with columns: symbol, added_date, removed_date
+universe:
+  kind: index
+  index_name: SP500
+  membership_csv: ./data/sp500_history.csv
+
+# Simulator: default (fast, simple)
+simulator:
+  kind: default
+  spread_bps: 2.0
+  taker_fee_bps: 5.0
+  maker_fee_bps: 2.0
+  slippage_bps: 1.0
+  slippage_std_bps: 0.5
+  latency_ms: 50.0
+  partial_fill_prob: 0.0
+  reject_prob: 0.0
+  seed: 42
+
+# Risk limits
+risk:
+  max_position_pct: 0.10
+  max_drawdown_pct: 0.20
+  max_order_value: 50000
+  enabled: true
+
+# Event journal
+journal:
+  enabled: true
+  backend: jsonl
+  path: ./data/journal
+
+# Backtest-specific settings
+backtest:
+  start: "2020-01-01"
+  end: "2023-12-31"
+  timeframe: "1d"
+  initial_cash: 100000.0
+  seed: 42
+  benchmark: "SPY"

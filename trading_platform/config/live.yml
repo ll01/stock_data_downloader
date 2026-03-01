@@ -1,0 +1,71 @@
+# Live trading configuration
+# ---------------------------
+# Runs the same strategy in live mode on Hyperliquid testnet.
+# Uses TimescaleDB for data storage.
+# IMPORTANT: Set wallet_address and secret_key via environment variables.
+
+mode: live
+
+strategy: trading_platform.strategy.examples.MomentumStrategy
+strategy_params:
+  lookback: 20
+  position_size: 0.02   # smaller size for live trading
+
+# Data store: TimescaleDB
+store:
+  backend: timescaledb
+  timescaledb:
+    host: localhost
+    port: 5432
+    database: trading
+    user: trading
+    password: trading
+    pool_size: 5
+
+# Universe: static list for live trading
+universe:
+  kind: static
+  symbols:
+    - BTC
+    - ETH
+    - SOL
+
+# Simulator: not used in live mode (broker adapter handles fills)
+# Kept here so the config is valid.
+simulator:
+  kind: default
+  spread_bps: 2.0
+  taker_fee_bps: 5.0
+  maker_fee_bps: 2.0
+  slippage_bps: 1.0
+  slippage_std_bps: 0.5
+  latency_ms: 50.0
+  partial_fill_prob: 0.0
+  reject_prob: 0.0
+  seed: null
+
+# Broker adapter: Hyperliquid testnet
+# IMPORTANT: Replace with real credentials or use environment variables.
+broker:
+  kind: hyperliquid
+  network: testnet
+  wallet_address: "0xYOUR_WALLET_ADDRESS"
+  secret_key: "YOUR_SECRET_KEY"
+
+# Risk limits (tighter for live trading)
+risk:
+  max_position_pct: 0.05
+  max_drawdown_pct: 0.10
+  max_order_value: 10000
+  enabled: true
+
+# Event journal
+journal:
+  enabled: true
+  backend: jsonl
+  path: ./data/journal
+
+# Live-specific settings
+live:
+  timeframe: "1m"
+  initial_cash: 10000.0   # used for risk sizing only
